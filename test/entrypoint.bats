@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/tmux_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/tmux_helpers.bash"
@@ -44,8 +43,9 @@ id_of() {
 }
 
 tool() {
-  # shellcheck disable=SC2086
-  TMUX="${TMUX_SOCKET},1,0" run ${REVAMPED_TEST_SHELL:-sh} "${ROOT}/bin/reorder-revamped" "$@"
+  local -a shell
+  read -r -a shell <<<"${REVAMPED_TEST_SHELL:-sh}"
+  TMUX="${TMUX_SOCKET},1,0" run "${shell[@]}" "${ROOT}/bin/reorder-revamped" "$@"
 }
 
 @test "entrypoint - loading binds the drag, the drop and every edge" {
@@ -373,4 +373,41 @@ tool() {
   [[ "${status}" -eq 0 ]]
   run tmux show-options -gqv @reorder_revamped_hit
   [[ "${output}" != stale ]]
+}
+
+@test "entrypoint - a value of several lines in every option the loader reads keeps apply working" {
+  # Arrange
+  local loaded loaded_names several=$'/ 8%\n/System/Volumes/VM 3%\n/x 1%'
+  loaded_names=$(sh -c '. "$1/lib/state.sh" && printf "%s\n" "${REORDER_REVAMPED_SETTINGS}" | cut -f 1' sh "${ROOT}")
+  while IFS= read -r loaded; do
+    case "${loaded}" in
+    '' | *key* | render) continue ;;
+    *) tmux set-option -g "@reorder_revamped_${loaded}" "${several}" ;;
+    esac
+  done <<<"${loaded_names}"
+
+  # Act
+  tmux run-shell "'${ROOT}/reorder-revamped.tmux' >'${BATS_TEST_TMPDIR:?}/apply.out' 2>&1; echo \$? >'${BATS_TEST_TMPDIR}/apply.code'"
+
+  # Assert
+  run cat "${BATS_TEST_TMPDIR}/apply.code" "${BATS_TEST_TMPDIR}/apply.out"
+  [[ "${output}" == "0" ]]
+}
+
+@test "entrypoint - a plan argument of several lines prints on one line and reaches tmux whole" {
+  # Arrange
+  local -a shell
+  read -r -a shell <<<"${REVAMPED_TEST_SHELL:-sh}"
+  local value=$'one\n"two" \\n' script="REVAMPED_LIB=\$1/lib; . \"\${REVAMPED_LIB}/reorder.sh\"; REORDER_REVAMPED_PLAN=; reorder_revamped_emit set-option -g @several \"\$2\"; reorder_revamped_lines; reorder_revamped_json; reorder_revamped_send; REORDER_REVAMPED_PLAN=; reorder_revamped_emit set-option -g @again \"\$2\"; reorder_revamped_apply_each"
+
+  # Act
+  TMUX="${TMUX_SOCKET},1,0" run "${shell[@]}" -c "${script}" sh "${ROOT}" "${value}"
+
+  # Assert
+  [[ "${lines[0]}" == 'set-option -g @several one\n"two" \\n' ]]
+  [[ "${lines[1]}" == '{"bindings":[["set-option","-g","@several","one\n\"two\" \\n"]]}' ]]
+  run tmux -u show-option -gqv @several
+  [[ "${output}" == "${value}" ]]
+  run tmux -u show-option -gqv @again
+  [[ "${output}" == "${value}" ]]
 }

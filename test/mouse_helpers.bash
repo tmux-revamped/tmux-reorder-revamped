@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# shellcheck disable=SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/tmux_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/tmux_helpers.bash"

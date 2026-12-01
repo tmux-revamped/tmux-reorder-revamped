@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/mouse_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/mouse_helpers.bash"
@@ -68,7 +67,7 @@ stock_key() {
 }
 
 mouse_reader() {
-  local script="${BATS_TEST_TMPDIR}/reader"
+  local script="${BATS_TEST_TMPDIR:?}/reader"
   printf '%s\n' '#!/bin/sh' "printf '\\033[?1002h\\033[?1006h'" 'stty -icanon -isig -echo' 'echo ready' 'while :; do dd bs=1 count=1 2>/dev/null | od -An -tx1; done' >"${script}"
   chmod +x "${script}"
   tmux respawn-pane -k -t test:a "sh '${script}'"

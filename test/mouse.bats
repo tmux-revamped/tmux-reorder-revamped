@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/mouse_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/mouse_helpers.bash"
@@ -64,7 +63,7 @@ bats_require_minimum_version 1.5.0
 
 @test "mouse - a plugin path holding a quote, a space and a hash still slides the tab" {
   # Arrange
-  local copy="${BATS_TEST_TMPDIR}/it's #1 plugin" from to
+  local copy="${BATS_TEST_TMPDIR:?}/it's #1 plugin" from to
   mkdir -p "${copy}"
   cp -R "${ROOT}/bin" "${ROOT}/lib" "${ROOT}/reorder-revamped.tmux" "${copy}/"
   load_plugin "${copy}"

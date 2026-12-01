@@ -1,11 +1,11 @@
 #!/bin/sh
 [ -n "${ZSH_VERSION:-}" ] && emulate sh
-set -eu
+set -u
 
 reorder_revamped_self="$0"
 case "${reorder_revamped_self}" in
 */*) ;;
-*) reorder_revamped_self="$(command -v -- "${reorder_revamped_self}")" ;;
+*) reorder_revamped_self="$(command -v -- "${reorder_revamped_self}")" || exit ;;
 esac
 reorder_revamped_lib="$(cd "${reorder_revamped_self%/*}/../lib" && pwd)" || exit 1
 for reorder_revamped_inherited in $(env | sed -n -e 's/^\(REVAMPED_[A-Za-z0-9_]*\)=.*/\1/p' -e 's/^\(REORDER_REVAMPED_[A-Za-z0-9_]*_LOADED\)=.*/\1/p'); do
@@ -17,25 +17,25 @@ done
 REVAMPED_LIB="${reorder_revamped_lib}"
 
 # shellcheck source=SCRIPTDIR/../lib/core.sh
-. "${REVAMPED_LIB}/core.sh"
+. "${REVAMPED_LIB}/core.sh" || exit
+# shellcheck source=SCRIPTDIR/../lib/state.sh
+. "${REVAMPED_LIB}/state.sh" || exit
 # shellcheck source=SCRIPTDIR/../lib/reorder.sh
-. "${REVAMPED_LIB}/reorder.sh"
+. "${REVAMPED_LIB}/reorder.sh" || exit
 
 reorder_revamped_interface() {
-  # shellcheck disable=SC2034
   REVAMPED_UI_NAME=reorder-revamped REVAMPED_UI_VERSION="${REORDER_REVAMPED_VERSION}" REVAMPED_UI_TAGLINE="drag a tab to move its window"
   if [ -n "${REORDER_REVAMPED_ACCENT:-}" ]; then
-    # shellcheck disable=SC2034
     REVAMPED_UI_ACCENT_CHOICE="${REORDER_REVAMPED_ACCENT}" REVAMPED_UI_ACCENT_NAME=REORDER_REVAMPED_ACCENT
   fi
   # shellcheck source=SCRIPTDIR/../lib/cli.sh
-  . "${REVAMPED_LIB}/cli.sh"
+  . "${REVAMPED_LIB}/cli.sh" || return
   # shellcheck source=SCRIPTDIR/../lib/doctor.sh
   . "${REVAMPED_LIB}/doctor.sh"
 }
 
 reorder_revamped_usage() {
-  reorder_revamped_interface
+  reorder_revamped_interface || return
   revamped_cli_usage_error "$1"
 }
 
@@ -120,38 +120,37 @@ reorder_revamped_version() {
 }
 
 reorder_revamped_doctor_settings() {
-  reorder_revamped_doctor_settings_rows=$(reorder_revamped_setting_rows)
-  # shellcheck disable=SC2154
+  reorder_revamped_doctor_settings_rows=$(reorder_revamped_setting_rows) || return
   revamped_doctor_settings "${REORDER_REVAMPED_KINDS}" "${reorder_revamped_doctor_settings_rows}"
 }
 
 reorder_revamped_doctor() {
   revamped_doctor_tmux
-  reorder_revamped_doctor_settings
-  revamped_doctor_gum
-  revamped_doctor_core_tools awk sed tr
-  revamped_doctor_finish
+  reorder_revamped_doctor_settings || return
+  revamped_doctor_gum || return
+  revamped_doctor_core_tools awk sed tr || return
+  revamped_doctor_finish || return
   [ "${REVAMPED_DOCTOR_MISSING}" -eq 0 ] || exit 1
 }
 
 reorder_revamped_list() {
-  reorder_revamped_plan
+  reorder_revamped_plan || return
   if [ -n "${reorder_revamped_json}" ]; then
-    reorder_revamped_json
+    reorder_revamped_json || return
     return 0
   fi
   reorder_revamped_lines
 }
 
 reorder_revamped_apply_command() {
-  reorder_revamped_apply
-  reorder_revamped_count=$(reorder_revamped_bindings)
+  reorder_revamped_apply || return
+  reorder_revamped_count=$(reorder_revamped_bindings) || return
   printf 'Applied. %s keys are bound.\n' "${reorder_revamped_count}"
 }
 
 reorder_revamped_menu() {
-  revamped_cli_require_terminal
-  reorder_revamped_choice=$(revamped_cli_menu "List the bindings" "Apply them now" "Check this machine" "Help")
+  revamped_cli_require_terminal || return
+  reorder_revamped_choice=$(revamped_cli_menu "List the bindings" "Apply them now" "Check this machine" "Help") || exit
   case "${reorder_revamped_choice}" in
   "List the bindings") reorder_revamped_list ;;
   "Apply them now") reorder_revamped_apply_command ;;
@@ -173,18 +172,18 @@ reorder_revamped_dispatch() {
 
 reorder_revamped_known() {
   [ "$1" != --theme ] || return 0
-  reorder_revamped_known_name=$(reorder_revamped_setting_name "$1")
+  reorder_revamped_known_name=$(reorder_revamped_setting_name "$1") || return
   [ -n "${reorder_revamped_known_name}" ] || reorder_revamped_usage "unknown option '$1'"
 }
 
 reorder_revamped_set() {
-  reorder_revamped_set_upper=$(printf '%s\n' "$1" | tr '[:lower:]' '[:upper:]')
+  reorder_revamped_set_upper=$(printf '%s\n' "$1" | tr '[:lower:]' '[:upper:]') || return
   export "REORDER_REVAMPED_${reorder_revamped_set_upper}=$2"
 }
 
 reorder_revamped_option() {
-  reorder_revamped_option_name=$(reorder_revamped_setting_name "$1")
-  [ -n "${reorder_revamped_option_name}" ] || reorder_revamped_usage "unknown option '$1'"
+  reorder_revamped_option_name=$(reorder_revamped_setting_name "$1") || return
+  [ -n "${reorder_revamped_option_name}" ] || reorder_revamped_usage "unknown option '$1'" || return
   reorder_revamped_set "${reorder_revamped_option_name}" "$2"
 }
 
@@ -200,19 +199,19 @@ reorder_revamped_main() {
     0:--json) reorder_revamped_json=1 ;;
     0:-h | 0:-V | 0:--help | 0:--version) set -- "$@" "${reorder_revamped_arg}" ;;
     0:--theme=*) reorder_revamped_theme="${reorder_revamped_arg#--theme=}" ;;
-    0:--*=*) reorder_revamped_option "${reorder_revamped_arg%%=*}" "${reorder_revamped_arg#*=}" ;;
+    0:--*=*) reorder_revamped_option "${reorder_revamped_arg%%=*}" "${reorder_revamped_arg#*=}" || return ;;
     0:--*)
-      reorder_revamped_known "${reorder_revamped_arg}"
-      [ "${reorder_revamped_count}" -gt 0 ] || reorder_revamped_usage "option '${reorder_revamped_arg}' needs a value"
+      reorder_revamped_known "${reorder_revamped_arg}" || return
+      [ "${reorder_revamped_count}" -gt 0 ] || reorder_revamped_usage "option '${reorder_revamped_arg}' needs a value" || return
       if [ "${reorder_revamped_arg}" = --theme ]; then
         reorder_revamped_theme="$1"
       else
-        reorder_revamped_option "${reorder_revamped_arg}" "$1"
+        reorder_revamped_option "${reorder_revamped_arg}" "$1" || return
       fi
       shift
       reorder_revamped_count=$((reorder_revamped_count - 1))
       ;;
-    0:-?*) reorder_revamped_usage "unknown option '${reorder_revamped_arg}'" ;;
+    0:-?*) reorder_revamped_usage "unknown option '${reorder_revamped_arg}'" || return ;;
     *) set -- "$@" "${reorder_revamped_arg}" ;;
     esac
   done
@@ -222,7 +221,7 @@ reorder_revamped_main() {
 reorder_revamped_run() {
   reorder_revamped_run_theme="$1"
   shift
-  [ -z "${reorder_revamped_json}" ] || [ "${1:-}" = list ] || reorder_revamped_usage "option '--json' works only with list"
+  [ -z "${reorder_revamped_json}" ] || [ "${1:-}" = list ] || reorder_revamped_usage "option '--json' works only with list" || return
   case "${1:-}" in
   apply) reorder_revamped_apply ;;
   grab | slide | drop | edge | swipe)
@@ -231,8 +230,8 @@ reorder_revamped_run() {
     "reorder_revamped_${reorder_revamped_run_verb}" "$@"
     ;;
   *)
-    reorder_revamped_interface
-    revamped_cli_start "${reorder_revamped_run_theme}"
+    reorder_revamped_interface || return
+    revamped_cli_start "${reorder_revamped_run_theme}" || return
     reorder_revamped_dispatch "$@"
     ;;
   esac

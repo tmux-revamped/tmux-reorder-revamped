@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034
 
 # shellcheck source=test/reorder_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/reorder_helpers.bash"
@@ -32,10 +31,10 @@ source "${BATS_TEST_DIRNAME:-.}/reorder_helpers.bash"
 @test "reorder - swap mode and live off bind no live slide" {
   # Arrange
   option mode swap
-  export REVAMPED_TEST_TMUX_VERSION=3.8
+  local tmux_version=3.8
 
   # Act
-  lib_run reorder 'reorder_revamped_plan; reorder_revamped_lines | grep MouseDrag1Status; REORDER_REVAMPED_MODE=insert REORDER_REVAMPED_LIVE=off; export REORDER_REVAMPED_MODE REORDER_REVAMPED_LIVE; reorder_revamped_plan; reorder_revamped_lines | grep MouseDrag1Status'
+  REVAMPED_TEST_TMUX_VERSION="${tmux_version}" lib_run reorder 'reorder_revamped_plan; reorder_revamped_lines | grep MouseDrag1Status; REORDER_REVAMPED_MODE=insert REORDER_REVAMPED_LIVE=off; export REORDER_REVAMPED_MODE REORDER_REVAMPED_LIVE; reorder_revamped_plan; reorder_revamped_lines | grep MouseDrag1Status'
 
   # Assert
   [[ "${#lines[@]}" -eq 2 ]]
@@ -56,10 +55,10 @@ source "${BATS_TEST_DIRNAME:-.}/reorder_helpers.bash"
 
 @test "reorder - the three edge drops are bound by default and skipped when edges are off" {
   # Arrange
-  export REVAMPED_TEST_TMUX_VERSION=3.8
+  local tmux_version=3.8
 
   # Act
-  lib_run reorder 'reorder_revamped_plan; reorder_revamped_lines | grep -c "edge \(first\|last\|trailing\)"; REORDER_REVAMPED_EDGES=off; export REORDER_REVAMPED_EDGES; reorder_revamped_plan; reorder_revamped_lines | grep -c "MouseDragEnd1Status[LRD]" || :'
+  REVAMPED_TEST_TMUX_VERSION="${tmux_version}" lib_run reorder 'reorder_revamped_plan; reorder_revamped_lines | grep -c "edge \(first\|last\|trailing\)"; REORDER_REVAMPED_EDGES=off; export REORDER_REVAMPED_EDGES; reorder_revamped_plan; reorder_revamped_lines | grep -c "MouseDragEnd1Status[LRD]" || :'
 
   # Assert
   [[ "${output}" == $'3\n0' ]]
@@ -90,35 +89,37 @@ source "${BATS_TEST_DIRNAME:-.}/reorder_helpers.bash"
 
 @test "reorder - apply sends every binding to tmux in one call" {
   # Arrange
-  export REVAMPED_TEST_TMUX_VERSION=3.8 REVAMPED_TEST_TMUX_ARGV="${BATS_TEST_TMPDIR}/argv"
+  local tmux_version=3.8
+  local tmux_argv="${BATS_TEST_TMPDIR}/argv"
 
   # Act
-  lib_run reorder reorder_revamped_apply
+  REVAMPED_TEST_TMUX_VERSION="${tmux_version}" REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" lib_run reorder reorder_revamped_apply
 
   # Assert
-  run grep -c '^set-option|-gu|@reorder_revamped_press_original|;|bind-key|' "${REVAMPED_TEST_TMUX_ARGV}"
+  REVAMPED_TEST_TMUX_VERSION="${tmux_version}" REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" run grep -c '^set-option|-gu|@reorder_revamped_press_original|;|bind-key|' "${tmux_argv}"
   [[ "${output}" == "1" ]]
-  run grep -c '|;$' "${REVAMPED_TEST_TMUX_ARGV}"
+  REVAMPED_TEST_TMUX_VERSION="${tmux_version}" REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" run grep -c '|;$' "${tmux_argv}"
   [[ "${output}" == "0" ]]
 }
 
 @test "reorder - apply calls tmux for nothing below 3.2" {
   # Arrange
-  export REVAMPED_TEST_TMUX_VERSION=3.1 REVAMPED_TEST_TMUX_ARGV="${BATS_TEST_TMPDIR}/argv"
+  local tmux_version=3.1
+  local tmux_argv="${BATS_TEST_TMPDIR}/argv"
 
   # Act
-  lib_run reorder reorder_revamped_apply
+  REVAMPED_TEST_TMUX_VERSION="${tmux_version}" REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" lib_run reorder reorder_revamped_apply
 
   # Assert
   [[ "${status}" -eq 0 ]]
-  run grep -c 'bind-key' "${REVAMPED_TEST_TMUX_ARGV}"
+  REVAMPED_TEST_TMUX_VERSION="${tmux_version}" REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" run grep -c 'bind-key' "${tmux_argv}"
   [[ "${output}" == "0" ]]
 }
 
 @test "reorder - a failed move is logged with the window and positions" {
   # Arrange
   mkdir -p "${BATS_TEST_TMPDIR}/stubs"
-  printf '#!/bin/sh\n[ "$1" = swap-window ] && exit 1\nexec "%s/bin/tmux" "$@"\n' "${REVAMPED_TESTS_DIR}" >"${BATS_TEST_TMPDIR}/stubs/tmux"
+  printf "#!/bin/sh\\n[ \"\$1\" = swap-window ] && exit 1\\nexec \"%s/bin/tmux\" \"\$@\"\\n" "${REVAMPED_TESTS_DIR}" >"${BATS_TEST_TMPDIR}/stubs/tmux"
   chmod +x "${BATS_TEST_TMPDIR}/stubs/tmux"
   option enable_logging 1
   export HOME="${BATS_TEST_TMPDIR}/home"
@@ -134,20 +135,20 @@ source "${BATS_TEST_DIRNAME:-.}/reorder_helpers.bash"
 
 @test "reorder - a move ends on the dragged window and can carry the new hit format" {
   # Arrange
-  export REVAMPED_TEST_TMUX_ARGV="${BATS_TEST_TMPDIR}/argv"
+  local tmux_argv="${BATS_TEST_TMPDIR}/argv"
 
   # Act
-  lib_run reorder "${WINDOWS}"'reorder_revamped_move work @1 insert 0 1 "#{x}"; reorder_revamped_move work @1 insert 0 1 ""'
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" lib_run reorder "${WINDOWS}"'reorder_revamped_move work @1 insert 0 1 "#{x}"; reorder_revamped_move work @1 insert 0 1 ""'
 
   # Assert
-  run cat "${REVAMPED_TEST_TMUX_ARGV}"
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" run cat "${tmux_argv}"
   [[ "${lines[0]}" == "swap-window|-d|-s|@1|-t|work:2|;|select-window|-t|@1|;|set-option|-g|@reorder_revamped_hit|#{x}" ]]
   [[ "${lines[1]}" == "swap-window|-d|-s|@1|-t|work:2|;|select-window|-t|@1|;|set-option|-gu|@reorder_revamped_hit" ]]
 }
 
 @test "reorder - json lists every command as its arguments" {
   # Arrange
-  local script='REORDER_REVAMPED_PLAN="$(printf "a\\\\b\nsay \"hi\"\n\nnext\n")"; reorder_revamped_json'
+  local script="REORDER_REVAMPED_PLAN=\"\$(printf \"a\\\\\\\\b\\nsay \\\"hi\\\"\\n\\nnext\\n\")\"; reorder_revamped_json"
 
   # Act
   lib_run reorder "${script}"
@@ -158,10 +159,10 @@ source "${BATS_TEST_DIRNAME:-.}/reorder_helpers.bash"
 
 @test "reorder - bindings counts the bind-key commands" {
   # Arrange
-  export REVAMPED_TEST_TMUX_VERSION=3.8
+  local tmux_version=3.8
 
   # Act
-  lib_run reorder 'reorder_revamped_plan; reorder_revamped_bindings'
+  REVAMPED_TEST_TMUX_VERSION="${tmux_version}" lib_run reorder 'reorder_revamped_plan; reorder_revamped_bindings'
 
   # Assert
   [[ "${output}" == "9" ]]
@@ -169,7 +170,7 @@ source "${BATS_TEST_DIRNAME:-.}/reorder_helpers.bash"
 
 @test "reorder - a setting name comes from its long option" {
   # Arrange
-  local script='for o in --mode --timeout --colour; do printf "[%s]" "$(reorder_revamped_setting_name "$o")"; done'
+  local script="for o in --mode --timeout --colour; do printf \"[%s]\" \"\$(reorder_revamped_setting_name \"\$o\")\"; done"
 
   # Act
   lib_run reorder "${script}"
@@ -185,7 +186,7 @@ source "${BATS_TEST_DIRNAME:-.}/reorder_helpers.bash"
   export REORDER_REVAMPED_TIMEOUT=7
 
   # Act
-  lib_run reorder 'reorder_revamped_load; printf "[%s][%s][%s]" "${REORDER_REVAMPED_S_mode}" "${REORDER_REVAMPED_S_timeout}" "${REORDER_REVAMPED_S_live}"'
+  lib_run reorder "reorder_revamped_load; printf \"[%s][%s][%s]\" \"\${REORDER_REVAMPED_S_mode}\" \"\${REORDER_REVAMPED_S_timeout}\" \"\${REORDER_REVAMPED_S_live}\""
 
   # Assert
   [[ "${output}" == "[swap][7][on]" ]]
@@ -193,10 +194,10 @@ source "${BATS_TEST_DIRNAME:-.}/reorder_helpers.bash"
 
 @test "reorder - the load also reads the justification and the saved press command" {
   # Arrange
-  tmux_answer "$(printf '#{@reorder_revamped_mode}\t#{@reorder_revamped_live}\t#{@reorder_revamped_edges}\t#{@reorder_revamped_timeout}\t#{@reorder_revamped_swipe}\t#{status-justify}\t#{@reorder_revamped_press_original}')" "$(printf '\t\t\t\t\tcentre\tselect-window -t =')" '$1'
+  tmux_answer "$(printf '#{@reorder_revamped_mode}\t#{@reorder_revamped_live}\t#{@reorder_revamped_edges}\t#{@reorder_revamped_timeout}\t#{@reorder_revamped_swipe}\t#{status-justify}\t#{@reorder_revamped_press_original}')" "$(printf '\t\t\t\t\tcentre\tselect-window -t =')" "\$1"
 
   # Act
-  lib_run reorder 'reorder_revamped_load "\$1"; printf "[%s][%s][%s]" "${REORDER_REVAMPED_S_justify}" "${REORDER_REVAMPED_S_press_original}" "${REORDER_REVAMPED_S_mode}"'
+  lib_run reorder "reorder_revamped_load \"\\\$1\"; printf \"[%s][%s][%s]\" \"\${REORDER_REVAMPED_S_justify}\" \"\${REORDER_REVAMPED_S_press_original}\" \"\${REORDER_REVAMPED_S_mode}\""
 
   # Assert
   [[ "${output}" == "[centre][select-window -t =][insert]" ]]
@@ -267,26 +268,26 @@ source "${BATS_TEST_DIRNAME:-.}/reorder_helpers.bash"
 @test "reorder - each command is sent alone when the one call fails" {
   # Arrange
   refuse
-  export REVAMPED_TEST_TMUX_VERSION=3.8
-  export REVAMPED_TEST_TMUX_ARGV="${BATS_TEST_TMPDIR}/argv"
+  local tmux_version=3.8
+  local tmux_argv="${BATS_TEST_TMPDIR}/argv"
 
   # Act
-  lib_run reorder reorder_revamped_apply
+  REVAMPED_TEST_TMUX_VERSION="${tmux_version}" REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" lib_run reorder reorder_revamped_apply
 
   # Assert
   [[ "${status}" -eq 0 ]]
-  run grep -c '|;|' "${REVAMPED_TEST_TMUX_ARGV}"
+  REVAMPED_TEST_TMUX_VERSION="${tmux_version}" REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" run grep -c '|;|' "${tmux_argv}"
   [[ "${output}" == "0" ]]
-  run grep -c '^bind-key\|^set-option' "${REVAMPED_TEST_TMUX_ARGV}"
+  REVAMPED_TEST_TMUX_VERSION="${tmux_version}" REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" run grep -c '^bind-key\|^set-option' "${tmux_argv}"
   [[ "${output}" -ge 2 ]]
 }
 
 @test "reorder - a mode and timeout from the command line or environment ride on the drop and edge bindings" {
   # Arrange
-  export REVAMPED_TEST_TMUX_VERSION=3.8
+  local tmux_version=3.8
 
   # Act
-  lib_run reorder 'REORDER_REVAMPED_MODE=swap REORDER_REVAMPED_TIMEOUT=5; export REORDER_REVAMPED_MODE REORDER_REVAMPED_TIMEOUT; reorder_revamped_plan; reorder_revamped_lines | grep -E "MouseDragEnd1Status(Left)? "'
+  REVAMPED_TEST_TMUX_VERSION="${tmux_version}" lib_run reorder 'REORDER_REVAMPED_MODE=swap REORDER_REVAMPED_TIMEOUT=5; export REORDER_REVAMPED_MODE REORDER_REVAMPED_TIMEOUT; reorder_revamped_plan; reorder_revamped_lines | grep -E "MouseDragEnd1Status(Left)? "'
 
   # Assert
   [[ "${#lines[@]}" -eq 2 ]]
@@ -297,10 +298,10 @@ source "${BATS_TEST_DIRNAME:-.}/reorder_helpers.bash"
 @test "reorder - a mode from the tmux option stays live, so the drop binding carries none" {
   # Arrange
   option mode swap
-  export REVAMPED_TEST_TMUX_VERSION=3.8
+  local tmux_version=3.8
 
   # Act
-  lib_run reorder 'reorder_revamped_plan; reorder_revamped_lines | grep -E "MouseDragEnd1Status "'
+  REVAMPED_TEST_TMUX_VERSION="${tmux_version}" lib_run reorder 'reorder_revamped_plan; reorder_revamped_lines | grep -E "MouseDragEnd1Status "'
 
   # Assert
   [[ "${output}" == *"/bin/reorder-revamped' drop '#{session_id}'"* ]]

@@ -3,57 +3,45 @@
 [ -n "${REORDER_REVAMPED_REORDER_LOADED:-}" ] && return 0
 REORDER_REVAMPED_REORDER_LOADED=1
 
-# shellcheck source=SCRIPTDIR/state.sh
+# shellcheck source=SCRIPTDIR/../lib/state.sh
 . "${REVAMPED_LIB:?}/state.sh"
+# shellcheck source=SCRIPTDIR/../lib/tmux.sh
+. "${REVAMPED_LIB}/tmux.sh"
 
 reorder_revamped_format() {
   printf '%s\n' "${REORDER_REVAMPED_SETTINGS}" | awk -F '\t' '{ printf "%s#{@reorder_revamped_%s}", (NR > 1 ? "\t" : ""), $1 } END { printf "\t#{status-justify}\t#{@reorder_revamped_press_original}" }'
 }
 
 reorder_revamped_resolve() {
-  env | REORDER_REVAMPED_ROWS="${REORDER_REVAMPED_SETTINGS}" REORDER_REVAMPED_LIVE="$1" awk '
+  reorder_revamped_resolve_rows="${REORDER_REVAMPED_SETTINGS}" reorder_revamped_resolve_values="$1" awk "${REVAMPED_TMUX_CODEC}"'
     BEGIN {
-      count = split(ENVIRON["REORDER_REVAMPED_ROWS"], rows, "\n")
-      fields = split(ENVIRON["REORDER_REVAMPED_LIVE"], live, "\t")
+      count = split(ENVIRON["reorder_revamped_resolve_rows"], rows, "\n")
+      split(ENVIRON["reorder_revamped_resolve_values"], live, "\t")
       for (i = 1; i <= count; i++) {
         split(rows[i], field, "\t")
         name[i] = field[1]
-        value[i] = (live[i] != "") ? live[i] : field[2]
-        want["REORDER_REVAMPED_" toupper(field[1])] = i
+        value[i] = (live[i] != "") ? live[i] : revamped_encode(field[2])
+        key = "REORDER_REVAMPED_" toupper(field[1])
+        if (key in ENVIRON) { value[i] = revamped_encode(ENVIRON[key]) }
       }
-      original = live[count + 2]
-      for (i = count + 3; i <= fields; i++) { original = original "\t" live[i] }
-    }
-    {
-      at = index($0, "=")
-      key = substr($0, 1, at - 1)
-      if (key in want) { value[want[key]] = substr($0, at + 1) }
-    }
-    END {
       for (i = 1; i <= count; i++) { print name[i] "\t" value[i] }
       print "justify\t" live[count + 1]
-      print "press_original\t" original
+      print "press_original\t" live[count + 2]
     }
   '
 }
 
 reorder_revamped_setting_rows() {
-  reorder_revamped_setting_rows_format=$(reorder_revamped_format)
-  if [ -n "${1:-}" ]; then
-    set -- -t "$1"
-  else
-    set --
-  fi
-  reorder_revamped_setting_rows_live=$(tmux display-message -p "$@" "${reorder_revamped_setting_rows_format}" 2>/dev/null) || reorder_revamped_setting_rows_live=""
+  reorder_revamped_setting_rows_format=$(reorder_revamped_format) || return
+  reorder_revamped_setting_rows_live=$(revamped_tmux_fields "${reorder_revamped_setting_rows_format}" "${1:-}") || return
   reorder_revamped_resolve "${reorder_revamped_setting_rows_live}"
 }
 
 reorder_revamped_load() {
-  reorder_revamped_load_values=$(reorder_revamped_setting_rows "${1:-}")
+  reorder_revamped_load_values=$(reorder_revamped_setting_rows "${1:-}") || return
   while IFS='	' read -r reorder_revamped_load_name reorder_revamped_load_value; do
-    IFS= read -r "REORDER_REVAMPED_S_${reorder_revamped_load_name}" <<EOF
-${reorder_revamped_load_value}
-EOF
+    revamped_tmux_decode "${reorder_revamped_load_value}" || return
+    eval "REORDER_REVAMPED_S_${reorder_revamped_load_name}=\${REVAMPED_TMUX_VALUE}"
   done <<EOF
 ${reorder_revamped_load_values}
 EOF
@@ -84,7 +72,8 @@ reorder_revamped_at_least() {
 
 reorder_revamped_emit() {
   for reorder_revamped_emit_arg in "$@"; do
-    REORDER_REVAMPED_PLAN="${REORDER_REVAMPED_PLAN}${reorder_revamped_emit_arg}
+    revamped_tmux_word "${reorder_revamped_emit_arg}"
+    REORDER_REVAMPED_PLAN="${REORDER_REVAMPED_PLAN}${REVAMPED_TMUX_VALUE}
 "
   done
   REORDER_REVAMPED_PLAN="${REORDER_REVAMPED_PLAN}
@@ -101,7 +90,8 @@ reorder_revamped_send() {
     fi
     [ -z "${reorder_revamped_send_sep}" ] || set -- "$@" "${reorder_revamped_send_sep}"
     reorder_revamped_send_sep=""
-    set -- "$@" "${reorder_revamped_send_line}"
+    revamped_tmux_unword "${reorder_revamped_send_line}" || return
+    set -- "$@" "${REVAMPED_TMUX_VALUE}"
   done <<PLAN
 ${REORDER_REVAMPED_PLAN}
 PLAN
@@ -123,8 +113,8 @@ reorder_revamped_tool() {
 
 reorder_revamped_carried() {
   reorder_revamped_carried_out=""
-  [ -z "${REORDER_REVAMPED_MODE:-}" ] || reorder_revamped_carried_out=" --mode $(reorder_revamped_quote_run_shell "${REORDER_REVAMPED_S_mode}")"
-  [ -z "${REORDER_REVAMPED_TIMEOUT:-}" ] || reorder_revamped_carried_out="${reorder_revamped_carried_out} --timeout $(reorder_revamped_quote_run_shell "${REORDER_REVAMPED_S_timeout}")"
+  [ -z "${REORDER_REVAMPED_MODE:-}" ] || reorder_revamped_carried_out=" --mode $(reorder_revamped_quote_run_shell "${REORDER_REVAMPED_S_mode}")" || return
+  [ -z "${REORDER_REVAMPED_TIMEOUT:-}" ] || reorder_revamped_carried_out="${reorder_revamped_carried_out} --timeout $(reorder_revamped_quote_run_shell "${REORDER_REVAMPED_S_timeout}")" || return
   printf '%s' "${reorder_revamped_carried_out}"
 }
 
@@ -202,7 +192,7 @@ ${REORDER_REVAMPED_SELF}${REORDER_REVAMPED_CARRIED} edge ${reorder_revamped_plan
 ${reorder_revamped_plan_edges_drag}"
       continue
     fi
-    reorder_revamped_plan_edges_current=$(reorder_revamped_binding "${reorder_revamped_plan_edges_key}")
+    reorder_revamped_plan_edges_current=$(reorder_revamped_binding "${reorder_revamped_plan_edges_key}") || return
     case "${reorder_revamped_plan_edges_current}" in
     *"${REORDER_REVAMPED_SOURCE}"*) reorder_revamped_emit unbind-key -n "${reorder_revamped_plan_edges_key}" ;;
     *) : ;;
@@ -211,7 +201,7 @@ ${reorder_revamped_plan_edges_drag}"
 }
 
 reorder_revamped_plan_press() {
-  reorder_revamped_plan_press_current=$(reorder_revamped_binding MouseDown1Status)
+  reorder_revamped_plan_press_current=$(reorder_revamped_binding MouseDown1Status) || return
   case "${reorder_revamped_plan_press_current}" in
   *"${REORDER_REVAMPED_PRESS}"*) reorder_revamped_plan_press_original="${REORDER_REVAMPED_S_press_original}" ;;
   "")
@@ -229,7 +219,7 @@ reorder_revamped_plan_press() {
 }
 
 reorder_revamped_plan_follow() {
-  reorder_revamped_plan_follow_current=$(reorder_revamped_binding "$1")
+  reorder_revamped_plan_follow_current=$(reorder_revamped_binding "$1") || return
   case "${reorder_revamped_plan_follow_current}" in
   "" | *"${REORDER_REVAMPED_PRESS}"*) : ;;
   *) return 0 ;;
@@ -245,14 +235,14 @@ reorder_revamped_grab_commands() {
   reorder_revamped_grab_commands_pressed="#{${REORDER_REVAMPED_PRESS}}"
   printf "set-option -gF %s '%s' ; set-option -gF %s '%s'" "${REORDER_REVAMPED_SOURCE}" "${reorder_revamped_grab_commands_pressed}" "${REORDER_REVAMPED_HOVER}" "${reorder_revamped_grab_commands_pressed}"
   [ "$1" = computed ] || return 0
-  reorder_revamped_grab_commands_run=$(reorder_revamped_quote_double "${REORDER_REVAMPED_SELF} grab '#{session_id}' '#{client_name}'")
+  reorder_revamped_grab_commands_run=$(reorder_revamped_quote_double "${REORDER_REVAMPED_SELF} grab '#{session_id}' '#{client_name}'") || return
   printf ' ; run-shell "%s"' "${reorder_revamped_grab_commands_run}"
 }
 
 reorder_revamped_slide_commands() {
   reorder_revamped_slide_commands_again=0
   [ "$1" != computed ] || reorder_revamped_slide_commands_again=1
-  reorder_revamped_slide_commands_run=$(reorder_revamped_quote_double "${REORDER_REVAMPED_SELF} slide '#{session_id}' '#{${REORDER_REVAMPED_SOURCE}}' '#{${REORDER_REVAMPED_PROBE}}' '#{client_name}' ${reorder_revamped_slide_commands_again}")
+  reorder_revamped_slide_commands_run=$(reorder_revamped_quote_double "${REORDER_REVAMPED_SELF} slide '#{session_id}' '#{${REORDER_REVAMPED_SOURCE}}' '#{${REORDER_REVAMPED_PROBE}}' '#{client_name}' ${reorder_revamped_slide_commands_again}") || return
   printf "set-option -gF %s '#{%s}' ; run-shell \"%s\"" "${REORDER_REVAMPED_HOVER}" "${REORDER_REVAMPED_PROBE}" "${reorder_revamped_slide_commands_run}"
 }
 
@@ -260,10 +250,10 @@ reorder_revamped_plan_grab() {
   reorder_revamped_plan_grab_fresh="#{e|<=:#{e|-:#{client_activity},#{${REORDER_REVAMPED_PRESS_AT}}},${REORDER_REVAMPED_PRESS_WINDOW_SECONDS}}"
   reorder_revamped_plan_grab_new="#{||:#{==:#{${REORDER_REVAMPED_SOURCE}},},#{e|>:#{e|-:#{client_activity},#{${REORDER_REVAMPED_SEEN}}},${REORDER_REVAMPED_DRAG_GAP_SECONDS}}}"
   reorder_revamped_plan_grab_drag="#{&&:#{${REORDER_REVAMPED_PRESS}},#{&&:${reorder_revamped_plan_grab_fresh},${reorder_revamped_plan_grab_new}}}"
-  reorder_revamped_plan_grab_record=$(reorder_revamped_grab_commands "$1")
+  reorder_revamped_plan_grab_record=$(reorder_revamped_grab_commands "$1") || return
   set -- "$1" bind-key -n MouseDrag1Status if-shell -F "${reorder_revamped_plan_grab_drag}" "${reorder_revamped_plan_grab_record}" '\;' set-option -gF "${REORDER_REVAMPED_SEEN}" '#{client_activity}'
   if [ "$1" != none ]; then
-    reorder_revamped_plan_grab_slide=$(reorder_revamped_slide_commands "$1")
+    reorder_revamped_plan_grab_slide=$(reorder_revamped_slide_commands "$1") || return
     set -- "$@" '\;' set-option -gF -t = "${REORDER_REVAMPED_PROBE}" "#{E:${REORDER_REVAMPED_HIT}}" '\;' if-shell -F "#{&&:#{${REORDER_REVAMPED_PROBE}},#{!=:#{${REORDER_REVAMPED_PROBE}},#{${REORDER_REVAMPED_HOVER}}}}" "${reorder_revamped_plan_grab_slide}"
   fi
   shift
@@ -284,7 +274,7 @@ reorder_revamped_plan_swipe_off() {
 
 reorder_revamped_plan_swipe_on() {
   reorder_revamped_plan_swipe_on_clear="set-option -gu ${REORDER_REVAMPED_SWIPE_FROM}"
-  reorder_revamped_plan_swipe_on_run=$(reorder_revamped_quote_double "${REORDER_REVAMPED_SELF} swipe '#{${REORDER_REVAMPED_SWIPE_FROM}}' '#{mouse_x} #{mouse_y}' '#{session_id}' '#{client_name}'")
+  reorder_revamped_plan_swipe_on_run=$(reorder_revamped_quote_double "${REORDER_REVAMPED_SELF} swipe '#{${REORDER_REVAMPED_SWIPE_FROM}}' '#{mouse_x} #{mouse_y}' '#{session_id}' '#{client_name}'") || return
   reorder_revamped_emit bind-key -n MouseDown3Pane set-option -gu "${REORDER_REVAMPED_SWIPE_FROM}" '\;' if-shell -F -t = '#{||:#{mouse_any_flag},#{pane_in_mode}}' 'select-pane -t = ; send-keys -M'
   if [ -n "$1" ]; then
     reorder_revamped_emit bind-key -n MouseUp3Pane set-option -gu "${REORDER_REVAMPED_SWIPE_FROM}" '\;' if-shell -F 1 "$1"
@@ -296,7 +286,7 @@ reorder_revamped_plan_swipe_on() {
 }
 
 reorder_revamped_plan_swipe() {
-  reorder_revamped_plan_swipe_current=$(reorder_revamped_binding MouseDown3Pane)
+  reorder_revamped_plan_swipe_current=$(reorder_revamped_binding MouseDown3Pane) || return
   reorder_revamped_plan_swipe_ours=0
   reorder_revamped_plan_swipe_original="${reorder_revamped_plan_swipe_current}"
   case "${reorder_revamped_plan_swipe_current}" in
@@ -315,28 +305,28 @@ reorder_revamped_plan_swipe() {
 }
 
 reorder_revamped_plan() {
-  reorder_revamped_load
+  reorder_revamped_load || return
   reorder_revamped_plan_raw=$(tmux -V 2>/dev/null) || reorder_revamped_plan_raw=""
-  REORDER_REVAMPED_TMUX=$(reorder_revamped_parse_version "${reorder_revamped_plan_raw}")
+  REORDER_REVAMPED_TMUX=$(reorder_revamped_parse_version "${reorder_revamped_plan_raw}") || return
   REORDER_REVAMPED_PLAN=""
   reorder_revamped_at_least "${REORDER_REVAMPED_MIN_TMUX}" || return 0
-  REORDER_REVAMPED_KEYS=$(reorder_revamped_keys)
-  REORDER_REVAMPED_SELF=$(reorder_revamped_tool)
-  REORDER_REVAMPED_CARRIED=$(reorder_revamped_carried)
+  REORDER_REVAMPED_KEYS=$(reorder_revamped_keys) || return
+  REORDER_REVAMPED_SELF=$(reorder_revamped_tool) || return
+  REORDER_REVAMPED_CARRIED=$(reorder_revamped_carried) || return
   reorder_revamped_plan_live=$(reorder_revamped_live_strategy)
   [ "${reorder_revamped_plan_live}" != window ] || reorder_revamped_emit set-option -g "${REORDER_REVAMPED_HIT}" "${REORDER_REVAMPED_WINDOW_HIT_FORMAT}"
-  reorder_revamped_plan_press
-  reorder_revamped_plan_follow SecondClick1Status
-  reorder_revamped_plan_follow TripleClick1Status
-  reorder_revamped_plan_follow MouseUp1Status
-  reorder_revamped_plan_grab "${reorder_revamped_plan_live}"
+  reorder_revamped_plan_press || return
+  reorder_revamped_plan_follow SecondClick1Status || return
+  reorder_revamped_plan_follow TripleClick1Status || return
+  reorder_revamped_plan_follow MouseUp1Status || return
+  reorder_revamped_plan_grab "${reorder_revamped_plan_live}" || return
   reorder_revamped_plan_release
-  reorder_revamped_plan_edges
+  reorder_revamped_plan_edges || return
   reorder_revamped_plan_swipe
 }
 
 reorder_revamped_apply() {
-  reorder_revamped_plan
+  reorder_revamped_plan || return
   reorder_revamped_send 2>/dev/null || reorder_revamped_apply_each
 }
 
@@ -345,7 +335,8 @@ reorder_revamped_apply_each() {
   set --
   while IFS= read -r reorder_revamped_apply_each_line; do
     if [ -n "${reorder_revamped_apply_each_line}" ]; then
-      set -- "$@" "${reorder_revamped_apply_each_line}"
+      revamped_tmux_unword "${reorder_revamped_apply_each_line}" || return
+      set -- "$@" "${REVAMPED_TMUX_VALUE}"
       continue
     fi
     [ "$#" -gt 0 ] || continue
@@ -442,7 +433,7 @@ reorder_revamped_move() {
   [ -z "${6:-}" ] || reorder_revamped_emit set-option -g "${REORDER_REVAMPED_HIT}" "$6"
   [ "${6-unset}" != "" ] || reorder_revamped_emit set-option -gu "${REORDER_REVAMPED_HIT}"
   reorder_revamped_send && return 0
-  # shellcheck source=SCRIPTDIR/log.sh
+  # shellcheck source=SCRIPTDIR/../lib/log.sh
   . "${REVAMPED_LIB}/log.sh"
   revamped_log_error reorder "moving $2 in $1 from position $4 to $5 failed"
 }
@@ -525,7 +516,7 @@ reorder_revamped_send_away() {
   reorder_revamped_windows "$1"
   ! reorder_revamped_position "$2" >/dev/null || return 0
   tmux move-window -d -s "$2" -t "$1:" 2>/dev/null && return 0
-  # shellcheck source=SCRIPTDIR/log.sh
+  # shellcheck source=SCRIPTDIR/../lib/log.sh
   . "${REVAMPED_LIB}/log.sh"
   revamped_log_error reorder "moving $2 to session $1 failed"
 }
@@ -572,21 +563,21 @@ reorder_revamped_edge() {
 }
 
 reorder_revamped_lines() {
-  printf '%s' "${REORDER_REVAMPED_PLAN}" | awk 'NF == 0 && line != "" { print line; line = ""; next } NF == 0 { next } { line = (line == "" ? $0 : line " " $0) } END { if (line != "") { print line } }'
+  printf '%s' "${REORDER_REVAMPED_PLAN}" | awk -v lines="${REVAMPED_TMUX_LINES}" 'index($0, lines) == 1 { $0 = substr($0, length(lines) + 1) } NF == 0 && line != "" { print line; line = ""; next } NF == 0 { next } { line = (line == "" ? $0 : line " " $0) } END { if (line != "") { print line } }'
 }
 
 reorder_revamped_json() {
-  printf '%s' "${REORDER_REVAMPED_PLAN}" | awk '
-    function quote(s,    out, i, c) {
+  printf '%s' "${REORDER_REVAMPED_PLAN}" | awk -v lines="${REVAMPED_TMUX_LINES}" '
+    function quote(s, kept,    out, i, c) {
       out = ""
       for (i = 1; i <= length(s); i++) {
         c = substr(s, i, 1)
-        if (c == "\\") { out = out "\\\\" } else if (c == "\"") { out = out "\\\"" } else { out = out c }
+        if (c == "\\" && !kept) { out = out "\\\\" } else if (c == "\"") { out = out "\\\"" } else { out = out c }
       }
       return "\"" out "\""
     }
     /^$/ { if (args != "") { rows = rows (rows == "" ? "" : ",") "[" args "]" } args = ""; next }
-    { args = args (args == "" ? "" : ",") quote($0) }
+    { args = args (args == "" ? "" : ",") (index($0, lines) == 1 ? quote(substr($0, length(lines) + 1), 1) : quote($0, 0)) }
     END {
       if (args != "") { rows = rows (rows == "" ? "" : ",") "[" args "]" }
       print "{\"bindings\":[" rows "]}"
@@ -599,7 +590,7 @@ reorder_revamped_bindings() {
 }
 
 reorder_revamped_setting_name() {
-  reorder_revamped_setting_name_raw=$(printf '%s\n' "${1#--}" | tr '-' '_')
+  reorder_revamped_setting_name_raw=$(printf '%s\n' "${1#--}" | tr '-' '_') || return
   case " ${REORDER_REVAMPED_NAMES} " in
   *" ${reorder_revamped_setting_name_raw} "*) printf '%s\n' "${reorder_revamped_setting_name_raw}" ;;
   *) printf '\n' ;;

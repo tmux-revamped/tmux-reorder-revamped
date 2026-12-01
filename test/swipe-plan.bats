@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034
 
 # shellcheck source=test/reorder_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/reorder_helpers.bash"
@@ -96,7 +95,7 @@ tmux_log() {
 
 @test "swipe - the longer side of the drag decides between window and session, and its sign the direction" {
   # Arrange
-  local script='for pair in "10 5|20 5" "20 5|10 6" "10 5|11 9" "10 9|10 2" "10 5|10 5" "10 5|13 8" "x 5|1 2" "|" "1 2 3|4 5" "1|2 3"; do printf "[%s]" "$(reorder_revamped_swipe_way "${pair%%|*}" "${pair#*|}")"; done'
+  local script="for pair in \"10 5|20 5\" \"20 5|10 6\" \"10 5|11 9\" \"10 9|10 2\" \"10 5|10 5\" \"10 5|13 8\" \"x 5|1 2\" \"|\" \"1 2 3|4 5\" \"1|2 3\"; do printf \"[%s]\" \"\$(reorder_revamped_swipe_way \"\${pair%%|*}\" \"\${pair#*|}\")\"; done"
 
   # Act
   lib_run reorder "${script}"
@@ -110,11 +109,11 @@ tmux_log() {
   tmux_log
 
   # Act
-  lib_run reorder 'reorder_revamped_swipe "10 5" "30 5" "\$3" /dev/ttys001; reorder_revamped_swipe "30 5" "10 5" "\$3" /dev/ttys001'
+  lib_run reorder "reorder_revamped_swipe \"10 5\" \"30 5\" \"\\\$3\" /dev/ttys001; reorder_revamped_swipe \"30 5\" \"10 5\" \"\\\$3\" /dev/ttys001"
 
   # Assert
   run cat "${REVAMPED_TEST_TMUX_LOG}"
-  [[ "${output}" == 'next-window -t $3'$'\n''previous-window -t $3' ]]
+  [[ "${output}" == "next-window -t \$3"$'\n'"previous-window -t \$3" ]]
 }
 
 @test "swipe - an up or down swipe changes session for the client that swiped, and a short one does nothing" {
@@ -122,7 +121,7 @@ tmux_log() {
   tmux_log
 
   # Act
-  lib_run reorder 'reorder_revamped_swipe "10 5" "10 9" "\$3" /dev/ttys001; reorder_revamped_swipe "10 9" "10 5" "\$3" /dev/ttys001; reorder_revamped_swipe "10 5" "10 5" "\$3" /dev/ttys001'
+  lib_run reorder "reorder_revamped_swipe \"10 5\" \"10 9\" \"\\\$3\" /dev/ttys001; reorder_revamped_swipe \"10 9\" \"10 5\" \"\\\$3\" /dev/ttys001; reorder_revamped_swipe \"10 5\" \"10 5\" \"\\\$3\" /dev/ttys001"
 
   # Assert
   run cat "${REVAMPED_TEST_TMUX_LOG}"
@@ -132,27 +131,27 @@ tmux_log() {
 @test "session - a tab dropped on a session goes there when it is not one of its windows" {
   # Arrange
   mkdir -p "${BATS_TEST_TMPDIR}/stubs"
-  printf '#!/bin/sh\nif [ "$1" = list-windows ]; then printf "%%s\\n" "0 @7 5" "1 @8 5"; exit 0; fi\nexec "%s/bin/tmux" "$@"\n' "${REVAMPED_TESTS_DIR}" >"${BATS_TEST_TMPDIR}/stubs/tmux"
+  printf "#!/bin/sh\\nif [ \"\$1\" = list-windows ]; then printf \"%%s\\\\n\" \"0 @7 5\" \"1 @8 5\"; exit 0; fi\\nexec \"%s/bin/tmux\" \"\$@\"\\n" "${REVAMPED_TESTS_DIR}" >"${BATS_TEST_TMPDIR}/stubs/tmux"
   chmod +x "${BATS_TEST_TMPDIR}/stubs/tmux"
   tmux_log
 
   # Act
-  lib_run reorder 'reorder_revamped_drop "\$2" "@1:100" "@7" 103 session'
+  lib_run reorder "reorder_revamped_drop \"\\\$2\" \"@1:100\" \"@7\" 103 session"
 
   # Assert
   run grep move-window "${REVAMPED_TEST_TMUX_LOG}"
-  [[ "${output}" == 'move-window -d -s @1 -t $2:' ]]
+  [[ "${output}" == "move-window -d -s @1 -t \$2:" ]]
 }
 
 @test "session - a drop on a session moves nothing when the window is already there, the drag is stale or no tab was dragged" {
   # Arrange
   mkdir -p "${BATS_TEST_TMPDIR}/stubs"
-  printf '#!/bin/sh\nif [ "$1" = list-windows ]; then printf "%%s\\n" "0 @7 5" "1 @8 5"; exit 0; fi\nexec "%s/bin/tmux" "$@"\n' "${REVAMPED_TESTS_DIR}" >"${BATS_TEST_TMPDIR}/stubs/tmux"
+  printf "#!/bin/sh\\nif [ \"\$1\" = list-windows ]; then printf \"%%s\\\\n\" \"0 @7 5\" \"1 @8 5\"; exit 0; fi\\nexec \"%s/bin/tmux\" \"\$@\"\\n" "${REVAMPED_TESTS_DIR}" >"${BATS_TEST_TMPDIR}/stubs/tmux"
   chmod +x "${BATS_TEST_TMPDIR}/stubs/tmux"
   tmux_log
 
   # Act
-  lib_run reorder 'reorder_revamped_drop "\$2" "@8:100" "@7" 103 session; reorder_revamped_drop "\$2" "@1:100" "@7" 500 session; reorder_revamped_drop "\$2" ":" "@7" 103 session'
+  lib_run reorder "reorder_revamped_drop \"\\\$2\" \"@8:100\" \"@7\" 103 session; reorder_revamped_drop \"\\\$2\" \"@1:100\" \"@7\" 500 session; reorder_revamped_drop \"\\\$2\" \":\" \"@7\" 103 session"
 
   # Assert
   [[ "${status}" -eq 0 ]]
@@ -163,16 +162,16 @@ tmux_log() {
 @test "session - a failed move to a session is logged" {
   # Arrange
   mkdir -p "${BATS_TEST_TMPDIR}/stubs"
-  printf '#!/bin/sh\n[ "$1" = move-window ] && exit 1\nexec "%s/bin/tmux" "$@"\n' "${REVAMPED_TESTS_DIR}" >"${BATS_TEST_TMPDIR}/stubs/tmux"
+  printf "#!/bin/sh\\n[ \"\$1\" = move-window ] && exit 1\\nexec \"%s/bin/tmux\" \"\$@\"\\n" "${REVAMPED_TESTS_DIR}" >"${BATS_TEST_TMPDIR}/stubs/tmux"
   chmod +x "${BATS_TEST_TMPDIR}/stubs/tmux"
   option enable_logging 1
   export HOME="${BATS_TEST_TMPDIR}/home"
 
   # Act
-  lib_run reorder 'reorder_revamped_drop "\$2" "@1:100" "@7" 103 session'
+  lib_run reorder "reorder_revamped_drop \"\\\$2\" \"@1:100\" \"@7\" 103 session"
 
   # Assert
   [[ "${status}" -eq 0 ]]
   run cat "${HOME}/.tmux/reorder-revamped-logs/reorder-revamped.log"
-  [[ "${output}" == *'[reorder] moving @1 to session $2 failed' ]]
+  [[ "${output}" == *"[reorder] moving @1 to session \$2 failed" ]]
 }

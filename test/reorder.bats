@@ -1,12 +1,11 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034
 
 # shellcheck source=test/reorder_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/reorder_helpers.bash"
 
 @test "reorder - the version is read from tmux -V, next and patch builds included" {
   # Arrange
-  local script='for v in "tmux 3.8" "tmux 3.5a" "tmux next-3.9" "tmux master"; do printf "[%s]" "$(reorder_revamped_parse_version "${v}")"; done'
+  local script="for v in \"tmux 3.8\" \"tmux 3.5a\" \"tmux next-3.9\" \"tmux master\"; do printf \"[%s]\" \"\$(reorder_revamped_parse_version \"\${v}\")\"; done"
 
   # Act
   lib_run reorder "${script}"
@@ -17,7 +16,7 @@ source "${BATS_TEST_DIRNAME:-.}/reorder_helpers.bash"
 
 @test "reorder - version_ge compares major and minor numbers" {
   # Arrange
-  local script='for p in "3.2 3.2" "3.10 3.2" "4.0 3.9" "3.1 3.2" "2.9 3.0" "x 3.2"; do set -- ${p}; if reorder_revamped_version_ge "$1" "$2"; then printf y; else printf n; fi; done'
+  local script="for p in \"3.2 3.2\" \"3.10 3.2\" \"4.0 3.9\" \"3.1 3.2\" \"2.9 3.0\" \"x 3.2\"; do set -- \${p}; if reorder_revamped_version_ge \"\$1\" \"\$2\"; then printf y; else printf n; fi; done"
 
   # Act
   lib_run reorder "${script}"
@@ -39,7 +38,7 @@ source "${BATS_TEST_DIRNAME:-.}/reorder_helpers.bash"
 
 @test "reorder - a drag is fresh only inside the timeout and with whole numbers" {
   # Arrange
-  local script='for f in "1000 1005 10" "1000 1011 10" "1010 1000 10" "1000 soon 10" "1000 1005 x" "1000 1005 " " 1005 10"; do set -- ${f}; if reorder_revamped_is_fresh "${1:-}" "${2:-}" "${3:-}"; then printf y; else printf n; fi; done'
+  local script="for f in \"1000 1005 10\" \"1000 1011 10\" \"1010 1000 10\" \"1000 soon 10\" \"1000 1005 x\" \"1000 1005 \" \" 1005 10\"; do set -- \${f}; if reorder_revamped_is_fresh \"\${1:-}\" \"\${2:-}\" \"\${3:-}\"; then printf y; else printf n; fi; done"
 
   # Act
   lib_run reorder "${script}"
@@ -50,7 +49,7 @@ source "${BATS_TEST_DIRNAME:-.}/reorder_helpers.bash"
 
 @test "reorder - an edge maps to the first or last position" {
   # Arrange
-  local script='for e in "first 4 left" "last 4 left" "trailing 4 left" "trailing 4 centre" "middle 4 left"; do set -- ${e}; printf "[%s]" "$(reorder_revamped_edge_position "$1" "$2" "$3" || printf x)"; done'
+  local script="for e in \"first 4 left\" \"last 4 left\" \"trailing 4 left\" \"trailing 4 centre\" \"middle 4 left\"; do set -- \${e}; printf \"[%s]\" \"\$(reorder_revamped_edge_position \"\$1\" \"\$2\" \"\$3\" || printf x)\"; done"
 
   # Act
   lib_run reorder "${script}"
@@ -72,13 +71,13 @@ source "${BATS_TEST_DIRNAME:-.}/reorder_helpers.bash"
 
 @test "reorder - a command is escaped for a tmux double-quoted string" {
   # Arrange
-  local script='reorder_revamped_quote_double "a\\b\"c\$d"'
+  local script="reorder_revamped_quote_double \"a\\\\b\\\"c\\\$d\""
 
   # Act
   lib_run reorder "${script}"
 
   # Assert
-  [[ "${output}" == 'a\\b\"c\$d' ]]
+  [[ "${output}" == "a\\\\b\\\"c\\\$d" ]]
 }
 
 @test "reorder - the tool path survives a quote in the checkout" {
@@ -86,7 +85,7 @@ source "${BATS_TEST_DIRNAME:-.}/reorder_helpers.bash"
   export PROBE_LIB="/tmp/it's/lib"
 
   # Act
-  lib_run reorder 'REVAMPED_LIB="${PROBE_LIB}"; reorder_revamped_tool'
+  lib_run reorder "REVAMPED_LIB=\"\${PROBE_LIB}\"; reorder_revamped_tool"
 
   # Assert
   [[ "${output}" == "'/tmp/it'\\''s/bin/reorder-revamped'" ]]
@@ -94,7 +93,7 @@ source "${BATS_TEST_DIRNAME:-.}/reorder_helpers.bash"
 
 @test "reorder - a window moved forward lands after the ones it passed" {
   # Arrange
-  local script="${WINDOWS}"'reorder_revamped_moved 0 2 | awk "{ printf \"%s \", \$2 }"'
+  local script="${WINDOWS}reorder_revamped_moved 0 2 | awk \"{ printf \\\"%s \\\", \\\$2 }\""
 
   # Act
   lib_run reorder "${script}"
@@ -105,7 +104,7 @@ source "${BATS_TEST_DIRNAME:-.}/reorder_helpers.bash"
 
 @test "reorder - a window moved backward lands before the ones it passed" {
   # Arrange
-  local script="${WINDOWS}"'reorder_revamped_moved 3 1 | awk "{ printf \"%s \", \$2 }"'
+  local script="${WINDOWS}reorder_revamped_moved 3 1 | awk \"{ printf \\\"%s \\\", \\\$2 }\""
 
   # Act
   lib_run reorder "${script}"
@@ -116,7 +115,7 @@ source "${BATS_TEST_DIRNAME:-.}/reorder_helpers.bash"
 
 @test "reorder - a window moved to the end is appended" {
   # Arrange
-  local script="${WINDOWS}"'reorder_revamped_moved 0 3 | awk "{ printf \"%s \", \$2 }"'
+  local script="${WINDOWS}reorder_revamped_moved 0 3 | awk \"{ printf \\\"%s \\\", \\\$2 }\""
 
   # Act
   lib_run reorder "${script}"
@@ -127,10 +126,10 @@ source "${BATS_TEST_DIRNAME:-.}/reorder_helpers.bash"
 
 @test "reorder - the hit format maps each tab span after status-left to its window" {
   # Arrange
-  export PROBE_LAYOUT="${LAYOUT}"
+  local probe_layout="${LAYOUT}"
 
   # Act
-  hit_for
+  PROBE_LAYOUT="${probe_layout}" hit_for
 
   # Assert
   [[ "${output}" == "${HIT}" ]]
@@ -138,10 +137,10 @@ source "${BATS_TEST_DIRNAME:-.}/reorder_helpers.bash"
 
 @test "reorder - the hit format caps status-left at its configured length" {
   # Arrange
-  export PROBE_LAYOUT='left|on|200|120|100|30|100|1'
+  local probe_layout='left|on|200|120|100|30|100|1'
 
   # Act
-  hit_for
+  PROBE_LAYOUT="${probe_layout}" hit_for
 
   # Assert
   [[ "${output}" == *'#{e|>=:#{mouse_x},100},#{e|<:#{mouse_x},113}},@1,'* ]]
@@ -149,7 +148,7 @@ source "${BATS_TEST_DIRNAME:-.}/reorder_helpers.bash"
 
 @test "reorder - the hit format maps nothing for a centred list, an overflow or two status lines" {
   # Arrange
-  local script="${WINDOWS}"'for l in "centre|on|200|9|100|30|100|1" "left|on|60|9|100|30|100|1" "left|2|200|9|100|30|100|1"; do printf "[%s]" "$(reorder_revamped_hit "$l" "$REORDER_REVAMPED_WINDOWS")"; done; printf "[%s]" "$(reorder_revamped_hit "left|on|200|9|100|30|100|1" "")"'
+  local script="${WINDOWS}for l in \"centre|on|200|9|100|30|100|1\" \"left|on|60|9|100|30|100|1\" \"left|2|200|9|100|30|100|1\"; do printf \"[%s]\" \"\$(reorder_revamped_hit \"\$l\" \"\$REORDER_REVAMPED_WINDOWS\")\"; done; printf \"[%s]\" \"\$(reorder_revamped_hit \"left|on|200|9|100|30|100|1\" \"\")\""
 
   # Act
   lib_run reorder "${script}"
@@ -160,7 +159,7 @@ source "${BATS_TEST_DIRNAME:-.}/reorder_helpers.bash"
 
 @test "reorder - an insert walks the window through each neighbour by its real index" {
   # Arrange
-  local script='REORDER_REVAMPED_WINDOWS=$(printf "%s\n" "1 @1 9" "3 @2 9" "5 @3 9"); reorder_revamped_swaps work @1 insert 0 2 | tr "\n" " "; printf "|"; reorder_revamped_swaps work @3 insert 2 0 | tr "\n" " "'
+  local script="REORDER_REVAMPED_WINDOWS=\$(printf \"%s\\n\" \"1 @1 9\" \"3 @2 9\" \"5 @3 9\"); reorder_revamped_swaps work @1 insert 0 2 | tr \"\\n\" \" \"; printf \"|\"; reorder_revamped_swaps work @3 insert 2 0 | tr \"\\n\" \" \""
 
   # Act
   lib_run reorder "${script}"

@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034
 
 # shellcheck source=test/helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/helpers.bash"
@@ -14,8 +13,9 @@ setup() {
 }
 
 tool() {
-  # shellcheck disable=SC2086
-  run ${REVAMPED_TEST_SHELL:-sh} "${REVAMPED_TESTS_DIR}/../bin/reorder-revamped" "$@"
+  local -a shell
+  read -r -a shell <<<"${REVAMPED_TEST_SHELL:-sh}"
+  run "${shell[@]}" "${REVAMPED_TESTS_DIR}/../bin/reorder-revamped" "$@"
 }
 
 plain_tty() {
@@ -50,7 +50,8 @@ plain_tty() {
 
 @test "commands - an option in both forms wins over the environment" {
   # Arrange
-  export REORDER_REVAMPED_EDGES=on REORDER_REVAMPED_MODE=insert
+  export REORDER_REVAMPED_EDGES=on
+  export REORDER_REVAMPED_MODE=insert
 
   # Act
   tool --edges=off --mode swap list
@@ -62,16 +63,17 @@ plain_tty() {
 
 @test "commands - apply sends the plan in one tmux call and prints nothing" {
   # Arrange
-  export REVAMPED_TEST_TMUX_ARGV="${BATS_TEST_TMPDIR}/argv"
+  local tmux_argv="${BATS_TEST_TMPDIR}/argv"
+  local -a shell
+  read -r -a shell <<<"${REVAMPED_TEST_SHELL:-sh}"
 
   # Act
-  # shellcheck disable=SC2086
-  run --separate-stderr ${REVAMPED_TEST_SHELL:-sh} "${REVAMPED_TESTS_DIR}/../bin/reorder-revamped" apply
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" run --separate-stderr "${shell[@]}" "${REVAMPED_TESTS_DIR}/../bin/reorder-revamped" apply
 
   # Assert
   [[ "${status}" -eq 0 ]]
   [[ -z "${output}" ]]
-  run grep -c '^set-option|-g|@reorder_revamped_hit|#{window_id}|;|set-option|' "${REVAMPED_TEST_TMUX_ARGV}"
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" run grep -c '^set-option|-g|@reorder_revamped_hit|#{window_id}|;|set-option|' "${tmux_argv}"
   [[ "${output}" == "1" ]]
 }
 
@@ -172,7 +174,8 @@ plain_tty() {
 
 @test "commands - an inherited guard variable of the plugin is ignored" {
   # Arrange
-  export REORDER_REVAMPED_REORDER_LOADED=1 REORDER_REVAMPED_CORE_LOADED=1
+  export REORDER_REVAMPED_REORDER_LOADED=1
+  export REORDER_REVAMPED_CORE_LOADED=1
 
   # Act
   tool version
@@ -184,19 +187,20 @@ plain_tty() {
 
 @test "commands - drop, edge, grab and slide run without the interface" {
   # Arrange
-  export REVAMPED_TEST_TMUX_ARGV="${BATS_TEST_TMPDIR}/argv"
-  harness_hide gum
+  local tmux_argv="${BATS_TEST_TMPDIR}/argv"
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" harness_hide gum
+  local -a shell
+  read -r -a shell <<<"${REVAMPED_TEST_SHELL:-sh}"
 
   # Act
-  tool drop '$1' "@1:1000" @1 1000
-  tool edge first '$1' "" 1000
-  tool slide '$1' @1 @1 "" 0
-  # shellcheck disable=SC2086
-  run --separate-stderr ${REVAMPED_TEST_SHELL:-sh} "${REVAMPED_TESTS_DIR}/../bin/reorder-revamped" grab '$1' ""
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" tool drop "\$1" "@1:1000" @1 1000
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" tool edge first "\$1" "" 1000
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" tool slide "\$1" @1 @1 "" 0
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" run --separate-stderr "${shell[@]}" "${REVAMPED_TESTS_DIR}/../bin/reorder-revamped" grab "\$1" ""
 
   # Assert
   [[ "${status}" -eq 0 ]]
   [[ -z "${output}" ]]
-  run grep -c '^set-option|-g|@reorder_revamped_hit|$' "${REVAMPED_TEST_TMUX_ARGV}"
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" run grep -c '^set-option|-g|@reorder_revamped_hit|$' "${tmux_argv}"
   [[ "${output}" == "1" ]]
 }
