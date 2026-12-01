@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.1](https://github.com/tmux-revamped/tmux-reorder-revamped/compare/v1.3.0...v1.3.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* meet the family's lint and test rules ([2ecabab](https://github.com/tmux-revamped/tmux-reorder-revamped/commit/2ecabab8e81ffae99ca0e7b3c25c4462cd141da8))
+
 # [1.3.0](https://github.com/tmux-revamped/tmux-reorder-revamped/compare/v1.2.1...v1.3.0) (2026-11-19)
 
 
