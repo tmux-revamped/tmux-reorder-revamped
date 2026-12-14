@@ -73,7 +73,7 @@ reorder_revamped_at_least() {
 reorder_revamped_emit() {
   for reorder_revamped_emit_arg in "$@"; do
     revamped_tmux_word "${reorder_revamped_emit_arg}"
-    REORDER_REVAMPED_PLAN="${REORDER_REVAMPED_PLAN}${REVAMPED_TMUX_VALUE}
+    REORDER_REVAMPED_PLAN="${REORDER_REVAMPED_PLAN}${REVAMPED_TMUX_VALUE:-${REORDER_REVAMPED_EMPTY}}
 "
   done
   REORDER_REVAMPED_PLAN="${REORDER_REVAMPED_PLAN}
@@ -90,6 +90,7 @@ reorder_revamped_send() {
     fi
     [ -z "${reorder_revamped_send_sep}" ] || set -- "$@" "${reorder_revamped_send_sep}"
     reorder_revamped_send_sep=""
+    [ "${reorder_revamped_send_line}" != "${REORDER_REVAMPED_EMPTY}" ] || reorder_revamped_send_line=""
     revamped_tmux_unword "${reorder_revamped_send_line}" || return
     set -- "$@" "${REVAMPED_TMUX_VALUE}"
   done <<PLAN
@@ -336,6 +337,7 @@ reorder_revamped_apply_each() {
   set --
   while IFS= read -r reorder_revamped_apply_each_line; do
     if [ -n "${reorder_revamped_apply_each_line}" ]; then
+      [ "${reorder_revamped_apply_each_line}" != "${REORDER_REVAMPED_EMPTY}" ] || reorder_revamped_apply_each_line=""
       revamped_tmux_unword "${reorder_revamped_apply_each_line}" || return
       set -- "$@" "${REVAMPED_TMUX_VALUE}"
       continue

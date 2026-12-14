@@ -307,3 +307,18 @@ source "${BATS_TEST_DIRNAME:-.}/reorder_helpers.bash"
   [[ "${output}" == *"/bin/reorder-revamped' drop '#{session_id}'"* ]]
   [[ "${output}" != *"--mode"* ]]
 }
+
+@test "reorder - an empty plan argument reaches tmux as one empty argument, in one call and one by one" {
+  # Arrange
+  local tmux_argv="${BATS_TEST_TMPDIR}/argv"
+
+  # Act
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" lib_run reorder 'reorder_revamped_emit set-option -g @a ""; reorder_revamped_emit set-option -g @b 1; reorder_revamped_send; reorder_revamped_apply_each'
+
+  # Assert
+  [[ "${status}" -eq 0 ]]
+  run cat "${tmux_argv}"
+  [[ "${output}" == "set-option|-g|@a||;|set-option|-g|@b|1
+set-option|-g|@a|
+set-option|-g|@b|1" ]]
+}
