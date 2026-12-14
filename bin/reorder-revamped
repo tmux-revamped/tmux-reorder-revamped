@@ -8,7 +8,8 @@ case "${reorder_revamped_self}" in
 *) reorder_revamped_self="$(command -v -- "${reorder_revamped_self}")" || exit ;;
 esac
 reorder_revamped_lib="$(cd "${reorder_revamped_self%/*}/../lib" && pwd)" || exit 1
-for reorder_revamped_inherited in $(env | sed -n -e 's/^\(REVAMPED_[A-Za-z0-9_]*\)=.*/\1/p' -e 's/^\(REORDER_REVAMPED_[A-Za-z0-9_]*_LOADED\)=.*/\1/p'); do
+reorder_revamped_env=$(env) || exit 1
+for reorder_revamped_inherited in $(printf '%s\n' "${reorder_revamped_env}" | sed -n -e 's/^\(REVAMPED_[A-Za-z0-9_]*\)=.*/\1/p' -e 's/^\(REORDER_REVAMPED_[A-Za-z0-9_]*_LOADED\)=.*/\1/p'); do
   case "${reorder_revamped_inherited}" in
   REVAMPED_TEST_*) continue ;;
   *) unset "${reorder_revamped_inherited}" ;;

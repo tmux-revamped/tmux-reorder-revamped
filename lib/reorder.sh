@@ -119,7 +119,8 @@ reorder_revamped_carried() {
 }
 
 reorder_revamped_keys() {
-  tmux list-keys 2>/dev/null | awk '
+  reorder_revamped_keys_raw=$(tmux list-keys 2>/dev/null) || reorder_revamped_keys_raw=""
+  printf '%s' "${reorder_revamped_keys_raw}" | awk '
     {
       i = 2
       while (i <= NF && $i ~ /^-[A-Za-z]$/ && $i != "-T") { i++ }
