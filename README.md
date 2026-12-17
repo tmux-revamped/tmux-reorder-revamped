@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-reorder-revamped</h1>
 
-# tmux-reorder-revamped
+<div align="center">
 
 <strong>Drag a window tab along the tmux status bar with the mouse to move that window.</strong>
 
@@ -48,7 +48,7 @@ Press a tab, drag it along the status bar and let go: the window moves there and
 ### Prerequisites
 
 | Tool | Version | Used for |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 or later | the drag and drop; the live slide measures the tabs on 3.8 and later |
 | gum | optional | the menu, tables and colours of `reorder-revamped`; without it every command prints plain text |
 
@@ -82,7 +82,7 @@ run-shell ~/.tmux/plugins/tmux-reorder-revamped/reorder-revamped.tmux
 With tmux's `mouse` option on, drag a tab. All bindings live in the root table, because a mouse gesture has no prefix; the plugin binds no prefix key.
 
 | Mouse | Action |
-|:------|:-------|
+| :------ | :------- |
 | Press a tab | Records the tab, then runs the press command that was there before, `switch-client -t =` by default |
 | Drag a tab | Slides the window under the pointer whenever the pointer enters another tab |
 | Release on a tab | Moves the window to that tab |
@@ -91,7 +91,7 @@ With tmux's `mouse` option on, drag a tab. All bindings live in the root table, 
 | Release on the empty space | Moves the window last when the window list is left-justified, when edges are on |
 
 | Command | What it does |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `reorder-revamped apply` | Binds the mouse keys now; the entry point runs it when tmux loads the plugin |
 | `reorder-revamped list` | Prints every binding apply would make; `--json` prints one object |
 | `reorder-revamped grab`, `slide`, `drop`, `edge` | Run from the mouse bindings: measure the tabs, slide, drop on a tab, drop on an end |
@@ -101,7 +101,7 @@ With tmux's `mouse` option on, drag a tab. All bindings live in the root table, 
 | `reorder-revamped` | On a terminal, a menu |
 
 | tmux option | Default | Meaning |
-|:------------|:--------|:--------|
+| :------------ | :-------- | :-------- |
 | `@reorder_revamped_mode` | `insert` | `insert` moves the window and shifts the ones in between; `swap` exchanges only the two windows, on release, with no live slide |
 | `@reorder_revamped_live` | `on` | `off` keeps the tabs still while you drag and moves the window only on release |
 | `@reorder_revamped_edges` | `on` | `off` leaves the session name, the right end and the empty space unbound |
@@ -190,19 +190,19 @@ A drag counts only when it began with a press on a tab within the last 10 second
 The plugin is POSIX `sh`. CI runs every suite on each row below.
 
 | Shell | Status |
-|:------|:-------|
+| :------ | :------- |
 | `dash`, `/bin/sh` on macOS | Supported |
 | `bash` 3.2 and 5.x, the system's `zsh` and Homebrew's | Supported |
 
 | System | Status |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Tahoe on Apple Silicon and Intel, with the tools it ships, Homebrew's GNU tools and Homebrew's uutils |
 | Linux | Ubuntu 26.04 on x86_64 and arm64, with GNU coreutils, uutils and BusyBox |
 
 ## Development
 
 | Command | What it runs |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | shfmt `-i 2` on every script |
 | `make lint` | shfmt, ShellCheck, mandoc, yamllint and actionlint, at zero findings |
 | `make test` | The bats suites under the system `sh`, real mouse drags included |
@@ -229,7 +229,7 @@ This plugin is one member of the tmux-revamped family. Every member carries the 
 A defect found in one member is hunted across all of them before the fix is called done.
 
 | Member | What it does |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | Edit your tmux config, save, and watch it reload itself, no key, no command |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | Battery status for your tmux status bar, without ever blocking the status render |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | Every connected Bluetooth device and its battery in your tmux status bar, without blocking the render |

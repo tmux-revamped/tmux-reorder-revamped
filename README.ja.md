@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-reorder-revamped</h1>
 
-# tmux-reorder-revamped
+<div align="center">
 
 <strong>tmux のステータスバーでウィンドウのタブをマウスでドラッグして、そのウィンドウを移動します。</strong>
 
@@ -48,7 +48,7 @@ bind-key -n MouseDragEnd1StatusDefault run-shell -b '/home/user/.tmux/pl
 ### 前提条件
 
 | ツール | バージョン | 用途 |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 以降 | ドラッグとドロップ。3.8 以降ではライブスライドのためにタブの幅を測ります |
 | gum | 任意 | `reorder-revamped` のメニュー、表、色。なくてもすべてのコマンドがプレーンテキストで動きます |
 
@@ -82,7 +82,7 @@ run-shell ~/.tmux/plugins/tmux-reorder-revamped/reorder-revamped.tmux
 tmux の `mouse` オプションをオンにしてタブをドラッグします。マウス操作にはプレフィックスがないため、すべての割り当てはルートテーブルにあり、プラグインはプレフィックスキーを割り当てません。
 
 | マウス | 動作 |
-|:------|:-------|
+| :------ | :------- |
 | タブを押す | タブを記録し、それまでの押下コマンド（既定は `switch-client -t =`）を実行します |
 | タブをドラッグする | ポインターが別のタブに入るたびに、ウィンドウをポインターの下へ滑らせます |
 | タブの上で離す | ウィンドウをそのタブへ移動します |
@@ -91,7 +91,7 @@ tmux の `mouse` オプションをオンにしてタブをドラッグします
 | 空いた場所で離す | edges がオンで、ウィンドウ一覧が左寄せのとき、ウィンドウを末尾へ移動します |
 
 | コマンド | 動作 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `reorder-revamped apply` | マウスの割り当てを今すぐ行います。プラグインの読み込み時にエントリーポイントが実行します |
 | `reorder-revamped list` | apply が行う割り当てをすべて表示します。`--json` で 1 つのオブジェクトを出力します |
 | `reorder-revamped grab`, `slide`, `drop`, `edge` | マウスの割り当てから実行されます。タブの測定、スライド、タブへのドロップ、端へのドロップ |
@@ -101,7 +101,7 @@ tmux の `mouse` オプションをオンにしてタブをドラッグします
 | `reorder-revamped` | 端末ではメニュー |
 
 | tmux オプション | 既定値 | 意味 |
-|:------------|:--------|:--------|
+| :------------ | :-------- | :-------- |
 | `@reorder_revamped_mode` | `insert` | `insert` はウィンドウを移動して間のウィンドウをずらします。`swap` は離したときに 2 つのウィンドウだけを入れ替え、ライブスライドはありません |
 | `@reorder_revamped_live` | `on` | `off` でドラッグ中はタブを動かさず、離したときだけウィンドウを移動します |
 | `@reorder_revamped_edges` | `on` | `off` でセッション名、右端、空いた場所を割り当てません |
@@ -190,19 +190,19 @@ set -g status-left '#{S:#[range=session|#{session_id}] #S #[norange]}'
 プラグインは POSIX `sh` です。CI は下の各行ですべてのテストを実行します。
 
 | シェル | 状態 |
-|:------|:-------|
+| :------ | :------- |
 | `dash`、macOS の `/bin/sh` | 対応 |
 | `bash` 3.2 と 5.x、システムの `zsh` と Homebrew の `zsh` | 対応 |
 
 | システム | 状態 |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Apple Silicon と Intel の Tahoe。付属のツール、Homebrew の GNU ツール、Homebrew の uutils で確認 |
 | Linux | x86_64 と arm64 の Ubuntu 26.04。GNU coreutils、uutils、BusyBox で確認 |
 
 ## 開発
 
 | コマンド | 実行内容 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | すべてのスクリプトに shfmt `-i 2` をかけます |
 | `make lint` | shfmt、ShellCheck、mandoc、yamllint、actionlint を、指摘ゼロで通します |
 | `make test` | システムの `sh` で bats のテスト |
@@ -229,7 +229,7 @@ macOS では、`brew bundle` を実行すると、これらのターゲットが
 あるメンバーで見つかった不具合は、修正完了とする前に全メンバーで同じ不具合を探します。
 
 | メンバー | 機能 |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | tmuxの設定を編集して保存するだけで、キーもコマンドも使わずに自動で再読み込みされます |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | tmuxのステータスバーに電池の状態を表示し、ステータスの描画を一切止めません |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | 接続中のすべてのBluetooth機器とその電池残量をtmuxのステータスバーに表示し、描画を止めません |

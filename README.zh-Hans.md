@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-reorder-revamped</h1>
 
-# tmux-reorder-revamped
+<div align="center">
 
 <strong>在 tmux 状态栏上用鼠标拖动窗口标签，即可移动该窗口。</strong>
 
@@ -48,7 +48,7 @@ bind-key -n MouseDragEnd1StatusDefault run-shell -b '/home/user/.tmux/pl
 ### 前提条件
 
 | 工具 | 版本 | 用途 |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 或更高 | 拖放；在 3.8 及以后，实时滑动会测量各个标签 |
 | gum | 可选 | `reorder-revamped` 的菜单、表格和颜色；没有它，所有命令都输出纯文本 |
 
@@ -82,7 +82,7 @@ run-shell ~/.tmux/plugins/tmux-reorder-revamped/reorder-revamped.tmux
 打开 tmux 的 `mouse` 选项后拖动标签。鼠标手势没有前缀键，所以所有绑定都在根表中；插件不绑定任何前缀键。
 
 | 鼠标 | 作用 |
-|:------|:-------|
+| :------ | :------- |
 | 按下标签 | 记录该标签，然后运行原有的按下命令，默认是 `switch-client -t =` |
 | 拖动标签 | 指针每进入另一个标签，就把窗口滑到指针下 |
 | 在标签上松开 | 把窗口移到该标签 |
@@ -91,7 +91,7 @@ run-shell ~/.tmux/plugins/tmux-reorder-revamped/reorder-revamped.tmux
 | 在空白处松开 | edges 打开且窗口列表左对齐时，把窗口移到最后 |
 
 | 命令 | 作用 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `reorder-revamped apply` | 立即绑定鼠标键；插件加载时入口点会运行它 |
 | `reorder-revamped list` | 打印 apply 会做的每个绑定；`--json` 输出一个对象 |
 | `reorder-revamped grab`, `slide`, `drop`, `edge` | 由鼠标绑定运行：测量标签、滑动、放到标签上、放到一端 |
@@ -101,7 +101,7 @@ run-shell ~/.tmux/plugins/tmux-reorder-revamped/reorder-revamped.tmux
 | `reorder-revamped` | 在终端上显示菜单 |
 
 | tmux 选项 | 默认值 | 含义 |
-|:------------|:--------|:--------|
+| :------------ | :-------- | :-------- |
 | `@reorder_revamped_mode` | `insert` | `insert` 移动窗口并让中间的窗口依次挪开；`swap` 在松开时只交换两个窗口，没有实时滑动 |
 | `@reorder_revamped_live` | `on` | `off` 时拖动中标签不动，松开时才移动窗口 |
 | `@reorder_revamped_edges` | `on` | `off` 时不绑定会话名、右端和空白处 |
@@ -190,19 +190,19 @@ set -g status-left '#{S:#[range=session|#{session_id}] #S #[norange]}'
 插件是 POSIX `sh`。CI 在下面每一行上运行全部测试。
 
 | Shell | 状态 |
-|:------|:-------|
+| :------ | :------- |
 | `dash`、macOS 上的 `/bin/sh` | 支持 |
 | `bash` 3.2 和 5.x、系统自带的 `zsh` 和 Homebrew 的 `zsh` | 支持 |
 
 | 系统 | 状态 |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Apple Silicon 和 Intel 上的 Tahoe，使用系统自带的工具、Homebrew 的 GNU 工具和 Homebrew 的 uutils |
 | Linux | x86_64 和 arm64 上的 Ubuntu 26.04，使用 GNU coreutils、uutils 和 BusyBox |
 
 ## 开发
 
 | 命令 | 运行内容 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | 对每个脚本运行 shfmt `-i 2` |
 | `make lint` | shfmt、ShellCheck、mandoc、yamllint 和 actionlint，零告警 |
 | `make test` | 在系统 `sh` 下运行 bats 测试 |
@@ -229,7 +229,7 @@ set -g status-left '#{S:#[range=session|#{session_id}] #S #[norange]}'
 在一个成员中发现的缺陷，要在全部成员中排查之后才算修复完成。
 
 | 成员 | 功能 |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | 编辑并保存 tmux 配置后，它会自动重新加载，无需按键，也无需命令 |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | 在 tmux 状态栏显示电池状态，从不阻塞状态栏渲染 |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | 在 tmux 状态栏显示每个已连接的蓝牙设备及其电量，不阻塞渲染 |

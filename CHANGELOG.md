@@ -2,13 +2,11 @@
 
 ## [1.3.1](https://github.com/tmux-revamped/tmux-reorder-revamped/compare/v1.3.0...v1.3.1) (2026-12-01)
 
-
 ### Bug Fixes
 
 * meet the family's lint and test rules ([2ecabab](https://github.com/tmux-revamped/tmux-reorder-revamped/commit/2ecabab8e81ffae99ca0e7b3c25c4462cd141da8))
 
-# [1.3.0](https://github.com/tmux-revamped/tmux-reorder-revamped/compare/v1.2.1...v1.3.0) (2026-11-19)
-
+## [1.3.0](https://github.com/tmux-revamped/tmux-reorder-revamped/compare/v1.2.1...v1.3.0) (2026-11-19)
 
 ### Bug Fixes
 
@@ -16,20 +14,17 @@
 * read the grep of macOS as bsd in doctor ([1d0a961](https://github.com/tmux-revamped/tmux-reorder-revamped/commit/1d0a961592f0355dff2db7048c79d97438ef4eb6))
 * stop a recording that hangs ([c57f295](https://github.com/tmux-revamped/tmux-reorder-revamped/commit/c57f29506481b611ac4e861bbd18e2106d5cd128))
 
-
 ### Features
 
 * name unknown setting values in doctor ([87df31a](https://github.com/tmux-revamped/tmux-reorder-revamped/commit/87df31ab8f00835b60fc8f20ca9aa186b89d619b))
 
 ## [1.2.1](https://github.com/tmux-revamped/tmux-reorder-revamped/compare/v1.2.0...v1.2.1) (2026-11-18)
 
-
 ### Bug Fixes
 
 * stop counting some characters twice ([e8fdd50](https://github.com/tmux-revamped/tmux-reorder-revamped/commit/e8fdd5081cf3ce710d74418fce9c19fe820bebbb))
 
-# [1.2.0](https://github.com/tmux-revamped/tmux-reorder-revamped/compare/v1.1.1...v1.2.0) (2026-11-17)
-
+## [1.2.0](https://github.com/tmux-revamped/tmux-reorder-revamped/compare/v1.1.1...v1.2.0) (2026-11-17)
 
 ### Features
 
@@ -37,13 +32,11 @@
 
 ## [1.1.1](https://github.com/tmux-revamped/tmux-reorder-revamped/compare/v1.1.0...v1.1.1) (2026-11-17)
 
-
 ### Bug Fixes
 
 * carry command-line settings to the keys ([9597992](https://github.com/tmux-revamped/tmux-reorder-revamped/commit/959799290400ccf26290ec7f1c24cc0a287b1861))
 
-# [1.1.0](https://github.com/tmux-revamped/tmux-reorder-revamped/compare/v1.0.1...v1.1.0) (2026-11-16)
-
+## [1.1.0](https://github.com/tmux-revamped/tmux-reorder-revamped/compare/v1.0.1...v1.1.0) (2026-11-16)
 
 ### Features
 
@@ -62,12 +55,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- The plugin loads under TPM. Its entry point was committed without the
+* The plugin loads under TPM. Its entry point was committed without the
   executable bit, and TPM runs an entry point as a program and discards its
   errors, so no binding was ever installed.
-- Tabs slide while dragged when the plugin directory path contains a single
+* Tabs slide while dragged when the plugin directory path contains a single
   quote, a double quote, a dollar sign or a backslash.
-- On tmux 3.7 to 3.7c, clicking a tab switches to that window again. Those
+* On tmux 3.7 to 3.7c, clicking a tab switches to that window again. Those
   versions print a single `list-keys` match to the status line instead of
   returning it, so the stock click binding was lost when the plugin wrapped it.
 
@@ -75,15 +68,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Drag a window tab along the status bar and it slides into each tab it
+* Drag a window tab along the status bar and it slides into each tab it
   crosses while the button is held, the way browser tabs move; release it
   where you see it.
-- Releasing over `status-left` moves the window first; releasing over
+* Releasing over `status-left` moves the window first; releasing over
   `status-right`, or over empty space after a left-justified window list,
   moves it last. `@reorder_revamped_edges off` turns these off.
-- `@reorder_revamped_mode swap` exchanges only the two windows, on release.
-- `@reorder_revamped_live off` keeps the tabs still until release.
-- A drag counts only when it began with a press on a tab, so a text selection
+* `@reorder_revamped_mode swap` exchanges only the two windows, on release.
+* `@reorder_revamped_live off` keeps the tabs still until release.
+* A drag counts only when it began with a press on a tab, so a text selection
   in a pane that runs across the bar moves nothing. The stock
   `MouseDown1Status` command keeps running.
-- Works on tmux 3.2 and later; tmux below 3.2 binds nothing.
+* Works on tmux 3.2 and later; tmux below 3.2 binds nothing.

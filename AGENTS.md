@@ -7,7 +7,7 @@ Guidance for anyone, human or agent, changing tmux-reorder-revamped. What it is 
 ## Layout
 
 | Path | Holds |
-|:-----|:------|
+| :----- | :------ |
 | [`reorder-revamped.tmux`](reorder-revamped.tmux) | The entry point TPM runs: it runs `bin/reorder-revamped apply` |
 | [`bin/reorder-revamped`](bin/reorder-revamped) | The command: `apply`, `list`, `grab`, `slide`, `drop`, `edge`, `swipe`, `doctor`, `version`, `help` and the menu. `apply`, the four drag commands and `swipe` run without loading the interface modules |
 | [`lib/reorder.sh`](lib/reorder.sh) | Reading the settings, the binding plan, the tab measurement and the moves |
