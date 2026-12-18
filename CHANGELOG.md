@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.2](https://github.com/tmux-revamped/tmux-reorder-revamped/compare/v1.3.1...v1.3.2) (2026-12-18)
+
+### Bug Fixes
+
+* keep an empty plan argument as one argument ([93a4fb7](https://github.com/tmux-revamped/tmux-reorder-revamped/commit/93a4fb71112d78d29914746216387c71f98ff8b5))
+* offer no file after a fish option's value ([53b07d2](https://github.com/tmux-revamped/tmux-reorder-revamped/commit/53b07d25c70b477bc6e550ff76ccdf7bfcb86407))
+
 ## [1.3.1](https://github.com/tmux-revamped/tmux-reorder-revamped/compare/v1.3.0...v1.3.1) (2026-12-01)
 
 ### Bug Fixes
